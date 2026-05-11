@@ -117,10 +117,15 @@ class AnalyzerHandler(BaseHTTPRequestHandler):
 
 def main() -> int:
     import argparse
+    import os
 
+    # On Render, bind to 0.0.0.0; locally, use localhost for security
+    is_production = os.environ.get("RENDER") == "true"
+    default_host = "0.0.0.0" if is_production else "127.0.0.1"
+    
     parser = argparse.ArgumentParser(description="Run the Automated PCAP Analyzer web app.")
-    parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", default=8000, type=int)
+    parser.add_argument("--host", default=default_host)
+    parser.add_argument("--port", default=int(os.environ.get("PORT", 8000)), type=int)
     args = parser.parse_args()
 
     server = ThreadingHTTPServer((args.host, args.port), AnalyzerHandler)
