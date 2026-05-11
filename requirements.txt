@@ -1,0 +1,2 @@
+# No third-party packages are required.
+# The analyzer uses Python's standard library so it can run in locked-down labs.

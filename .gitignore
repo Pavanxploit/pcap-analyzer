@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+venv/
+.env
+
+# Logs
+*.log
+
+# Reports
+reports/*.html
+reports/*.pdf
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Selenium
+chromedriver.exe
+geckodriver.exe
+
+# Test artifacts
+pytest_cache/
+
+# Large PCAP samples
+samples/*.pcap
+samples/*.pcapng

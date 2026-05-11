@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Automated PCAP Analyzer</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23081015'/%3E%3Cpath d='M16 32h32M32 16v32' stroke='%2335d0ba' stroke-width='6'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="rail" aria-label="Workspace">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <strong>PCAP Analyzer</strong>
+            <span>SOC triage lab</span>
+          </div>
+        </div>
+        <nav class="rail-nav" aria-label="Sections">
+          <a href="#overview">Overview</a>
+          <a href="#basis">Basis</a>
+          <a href="#alerts">Alerts</a>
+          <a href="#flows">Flows</a>
+          <a href="#packets">Packets</a>
+        </nav>
+        <div class="rail-note">
+          <span>Offline-first</span>
+          <strong>PCAP + PCAPNG</strong>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Automated network forensics</p>
+            <h1>Analyze captures, score risk, and generate analyst-ready reports.</h1>
+          </div>
+          <div class="actions">
+            <button id="sampleBtn" class="ghost-btn" type="button" title="Load sample capture">Sample</button>
+            <button id="exportJsonBtn" class="icon-btn" type="button" disabled title="Export JSON report">JSON</button>
+            <button id="exportHtmlBtn" class="icon-btn" type="button" disabled title="Export HTML report">HTML</button>
+          </div>
+        </header>
+
+        <section class="upload-panel" aria-label="Capture upload">
+          <form id="uploadForm">
+            <label class="drop-zone" for="captureInput" id="dropZone">
+              <input id="captureInput" type="file" name="capture" accept=".pcap,.pcapng,application/vnd.tcpdump.pcap" />
+              <span class="drop-icon" aria-hidden="true"></span>
+              <strong id="fileLabel">Drop a PCAP/PCAPNG file or choose one</strong>
+              <small id="fileMeta">Maximum upload: 150 MB. Processing happens on your local server.</small>
+            </label>
+            <button id="analyzeBtn" type="submit">Analyze capture</button>
+          </form>
+          <p id="statusText" role="status">Ready for a capture.</p>
+        </section>
+
+        <section id="overview" class="overview-grid">
+          <article class="score-panel">
+            <div class="score-ring" id="scoreRing" style="--score-pct: 0%">
+              <span id="scoreValue">0</span>
+              <small id="scoreLabel">Clean</small>
+            </div>
+            <div>
+              <h2>Threat posture</h2>
+              <p id="summaryText">Upload a capture to generate a risk score, executive summary, and triage leads.</p>
+            </div>
+          </article>
+
+          <article class="metric-card">
+            <span>Packets</span>
+            <strong id="packetCount">0</strong>
+          </article>
+          <article class="metric-card">
+            <span>Traffic</span>
+            <strong id="byteCount">0 B</strong>
+          </article>
+          <article class="metric-card">
+            <span>Duration</span>
+            <strong id="durationValue">0s</strong>
+          </article>
+        </section>
+
+        <section class="analysis-grid">
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Protocol mix</h2>
+              <span id="protocolTotal">No data</span>
+            </div>
+            <div id="protocolBars" class="bars empty">Upload a capture to see transport and application distribution.</div>
+          </article>
+
+          <article class="panel network-panel">
+            <div class="panel-head">
+              <h2>Network map</h2>
+              <span id="networkMeta">Hosts and flows</span>
+            </div>
+            <canvas id="networkCanvas" width="720" height="360" aria-label="Network graph"></canvas>
+          </article>
+        </section>
+
+        <section id="basis" class="panel">
+          <div class="panel-head">
+            <h2>Why it is flagged</h2>
+            <span id="basisCount">Detection rules</span>
+          </div>
+          <div id="basisList" class="basis-grid empty">Upload a capture to see the rule logic behind the score.</div>
+        </section>
+
+        <section id="alerts" class="panel">
+          <div class="panel-head">
+            <h2>Alert triage</h2>
+            <span id="alertCount">0 alerts</span>
+          </div>
+          <div id="alertsList" class="alert-list empty">No alerts yet.</div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Important packets</h2>
+            <span id="importantCount">0 highlighted</span>
+          </div>
+          <div id="importantPackets" class="compact-list empty">No packet highlights yet.</div>
+        </section>
+
+        <section class="intel-grid">
+          <article class="panel">
+            <div class="panel-head">
+              <h2>DNS intelligence</h2>
+              <span id="dnsCount">0 queries</span>
+            </div>
+            <div id="dnsList" class="compact-list empty">No DNS records.</div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h2>HTTP and TLS</h2>
+              <span id="webCount">0 sessions</span>
+            </div>
+            <div id="webList" class="compact-list empty">No web application data.</div>
+          </article>
+        </section>
+
+        <section id="flows" class="panel">
+          <div class="panel-head table-head">
+            <div>
+              <h2>Top flows</h2>
+              <span id="flowCount">0 flows</span>
+            </div>
+            <input id="flowFilter" type="search" placeholder="Filter flows" aria-label="Filter flows" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Initiator</th>
+                  <th>Responder</th>
+                  <th>Protocol</th>
+                  <th>Packets</th>
+                  <th>Bytes</th>
+                  <th>App</th>
+                </tr>
+              </thead>
+              <tbody id="flowsBody">
+                <tr><td colspan="6">No flows loaded.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="packets" class="panel">
+          <div class="panel-head table-head">
+            <div>
+              <h2>Packet timeline</h2>
+              <span id="packetTableCount">First 1000 packets</span>
+            </div>
+            <input id="packetFilter" type="search" placeholder="Filter packets" aria-label="Filter packets" />
+          </div>
+          <div class="table-wrap packet-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>No.</th>
+                  <th>Time</th>
+                  <th>Source</th>
+                  <th>Destination</th>
+                  <th>Protocol</th>
+                  <th>Length</th>
+                  <th>Why</th>
+                  <th>Info</th>
+                </tr>
+              </thead>
+              <tbody id="packetsBody">
+                <tr><td colspan="8">No packets loaded.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

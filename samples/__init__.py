@@ -1,0 +1,1 @@
+"""Sample capture generation helpers."""
