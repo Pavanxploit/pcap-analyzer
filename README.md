@@ -1,4 +1,4 @@
-# Automated PCAP Analyzer
+# Automated Packets Analyzer
 
 A dependency-free network forensics project that parses PCAP/PCAPNG files, builds flow and host intelligence, detects suspicious behavior, and presents the results in a SOC-style web dashboard.
 
